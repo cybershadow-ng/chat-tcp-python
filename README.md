@@ -9,6 +9,7 @@ Um sistema de chat via TCP desenvolvido em Python, que permite a comunicação e
 - Comunicação em turnos: um usuário envia uma mensagem e o outro responde.
 - Salvamento automático do histórico em `chat.log`.
 - Opção de desativar o registro das conversas (`--nolog`).
+- Proteção por senha opcional (`-p` / `--password`).
 - Consulta do histórico de mensagens.
 - Pesquisa de mensagens salvas.
 - Exclusão do histórico.
@@ -26,21 +27,21 @@ Não é necessário instalar bibliotecas externas: o projeto utiliza módulos na
 
 Clone o repositório:
 
-```bash
-git clone URL_DO_SEU_REPOSITORIO
+```
+git clone https://github.com/cybershadow-ng/chat-tcp-python
 ```
 
 Entre na pasta:
 
-```bash
-cd NOME_DO_REPOSITORIO
+```
+cd chat-tcp-python
 ```
 
 ## 💻 Como utilizar
 
 ### 1. Iniciar o servidor
 
-```bash
+```
 python3 chat.py -s 4444
 ```
 
@@ -50,7 +51,7 @@ O servidor ficará aguardando uma conexão.
 
 Em outro terminal ou computador:
 
-```bash
+```
 python3 chat.py -c IP_DO_SERVIDOR 4444
 ```
 
@@ -58,13 +59,29 @@ Substitua `IP_DO_SERVIDOR` pelo endereço IP do computador que está executando 
 
 ### 3. Iniciar sem salvar o histórico
 
-```bash
+```
 python3 chat.py -s 4444 --nolog
 ```
 
 Nesse modo, as mensagens não são registradas no arquivo `chat.log`.
 
+### 4. Iniciar com proteção por senha
+
+```
+python3 chat.py -s 4444 -p
+```
+
+O servidor pede para definir uma senha antes de aceitar a conexão. O cliente precisa informá-la corretamente para entrar no chat. Após **3 tentativas incorretas**, a conexão é encerrada automaticamente.
+
+A opção pode ser combinada com `--nolog`:
+
+```
+python3 chat.py -s 4444 --nolog -p
+```
+
 ## ⌨️ Comandos disponíveis
+
+**Servidor**
 
 | Comando | Função |
 |---|---|
@@ -75,12 +92,20 @@ Nesse modo, as mensagens não são registradas no arquivo `chat.log`.
 | `/menu` | Exibe os comandos disponíveis |
 | `/sair` | Encerra a conexão |
 
-Os comandos de histórico ficam indisponíveis quando o servidor é iniciado com `--nolog`.
+**Cliente**
+
+| Comando | Função |
+|---|---|
+| `/clear` | Limpa a tela |
+| `/menu` | Exibe os comandos disponíveis |
+| `/sair` | Encerra a conexão |
+
+Os comandos de histórico (`/hist`, `/filtro`, `/apagar`) ficam indisponíveis quando o servidor é iniciado com `--nolog`.
 
 ## 📁 Arquivos
 
 - `chat.py` — Código principal do projeto.
-- `chat.log` — Arquivo criado automaticamente para armazenar o histórico das conversas.
+- `chat.log` — Arquivo criado automaticamente para armazenar o histórico das conversas (quando o log está ativo).
 
 ## ⚙️ Funcionamento
 
@@ -90,13 +115,15 @@ O servidor aguarda a conexão, recebe e envia mensagens. O cliente se conecta ao
 
 A comunicação acontece em turnos, permitindo que os usuários conversem diretamente pelo terminal.
 
+Quando a proteção por senha está ativa, o servidor exige a senha antes de liberar o chat, encerrando a conexão após 3 tentativas incorretas.
+
 ## ⚠️ Observações
 
 - A porta utilizada deve estar disponível.
 - Portas abaixo de 1024 geralmente exigem permissões especiais no Linux.
 - O firewall pode precisar permitir a conexão.
 - O projeto aceita uma conexão de cliente por servidor.
-- O sistema não implementa criptografia das mensagens.
+- O sistema não implementa criptografia do tráfego: tanto as mensagens quanto a senha (quando usada) trafegam em texto puro na rede.
 
 ## 👨‍💻 Autor
 
